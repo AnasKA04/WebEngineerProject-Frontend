@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - BookSwap</title>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="nav" role="navigation" aria-label="Main navigation">
+    <div class="nav-container">
+      <a href="../frontend/index.html" class="nav-logo">BookSwap</a>
+      <ul class="nav-links">
+        <li><a href="../frontend/index.html" class="nav-link">Browse Listings</a></li>
+        <li data-auth-link><a href="register.html" class="nav-link">Register</a></li>
+        <li data-auth-link><a href="login.html" class="nav-link">Login</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+    <div class="container" style="max-width: 600px; margin-top: 3rem;">
+      <div class="card">
+        <div class="card-header">
+          <h1 class="card-title">Create Account</h1>
+          <p style="color: var(--color-text-light); margin: 0;">Join BookSwap to buy, sell, and exchange textbooks</p>
+        </div>
+        <div class="card-body">
+          <form id="register-form" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="first-name" class="form-label required">First Name</label>
+                <input 
+                  type="text" 
+                  id="first-name" 
+                  name="first-name" 
+                  class="form-input" 
+                  required
+                  autocomplete="given-name"
+                  aria-describedby="first-name-error"
+                >
+                <span id="first-name-error" class="form-error" role="alert"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="last-name" class="form-label required">Last Name</label>
+                <input 
+                  type="text" 
+                  id="last-name" 
+                  name="last-name" 
+                  class="form-input" 
+                  required
+                  autocomplete="family-name"
+                  aria-describedby="last-name-error"
+                >
+                <span id="last-name-error" class="form-error" role="alert"></span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="username" class="form-label required">Username</label>
+              <input 
+                type="text" 
+                id="username" 
+                name="username" 
+                class="form-input" 
+                required
+                autocomplete="username"
+                aria-describedby="username-error username-help"
+              >
+              <span id="username-help" class="form-help">Choose a unique username</span>
+              <span id="username-error" class="form-error" role="alert"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="email" class="form-label required">Email Address</label>
+              <input 
+                type="email" 
+                id="email" 
+                name="email" 
+                class="form-input" 
+                required
+                autocomplete="email"
+                aria-describedby="email-error"
+              >
+              <span id="email-error" class="form-error" role="alert"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="password" class="form-label required">Password</label>
+              <input 
+                type="password" 
+                id="password" 
+                name="password" 
+                class="form-input" 
+                required
+                autocomplete="new-password"
+                aria-describedby="password-error password-help"
+                minlength="8"
+              >
+              <span id="password-help" class="form-help">Must be at least 8 characters</span>
+              <span id="password-error" class="form-error" role="alert"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="confirm-password" class="form-label required">Confirm Password</label>
+              <input 
+                type="password" 
+                id="confirm-password" 
+                name="confirm-password" 
+                class="form-input" 
+                required
+                autocomplete="new-password"
+                aria-describedby="confirm-password-error"
+              >
+              <span id="confirm-password-error" class="form-error" role="alert"></span>
+            </div>
+
+            <div class="form-group">
+              <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer;">
+                <input type="checkbox" name="terms" required style="margin-top: 0.25rem;">
+                <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span>
+              </label>
+              <span id="terms-error" class="form-error" role="alert"></span>
+            </div>
+
+            <div class="form-group">
+              <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+            </div>
+          </form>
+        </div>
+        <div class="card-footer" style="text-align: center; border-top: 1px solid var(--color-border); padding-top: 1rem;">
+          <p style="margin: 0; color: var(--color-text-light);">
+            Already have an account? 
+            <a href="login.html">Login here</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/router.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    document.getElementById('register-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      // Clear previous errors
+      document.querySelectorAll('.form-error').forEach(el => el.textContent = '');
+      
+      const formData = new FormData(this);
+      const firstName = formData.get('first-name').trim();
+      const lastName = formData.get('last-name').trim();
+      const username = formData.get('username').trim();
+      const email = formData.get('email').trim();
+      const password = formData.get('password');
+      const confirmPassword = formData.get('confirm-password');
+      const terms = formData.get('terms');
+      
+      let isValid = true;
+      
+      // Validate required fields
+      if (!firstName) {
+        document.getElementById('first-name-error').textContent = 'First name is required';
+        isValid = false;
+      }
+      
+      if (!lastName) {
+        document.getElementById('last-name-error').textContent = 'Last name is required';
+        isValid = false;
+      }
+      
+      if (!username) {
+        document.getElementById('username-error').textContent = 'Username is required';
+        isValid = false;
+      }
+      
+      if (!email) {
+        document.getElementById('email-error').textContent = 'Email is required';
+        isValid = false;
+      }
+      
+      // Validate password match
+      if (password !== confirmPassword) {
+        document.getElementById('confirm-password-error').textContent = 'Passwords do not match';
+        isValid = false;
+      }
+      
+      // Validate password length
+      if (password && password.length < 8) {
+        document.getElementById('password-error').textContent = 'Password must be at least 8 characters';
+        isValid = false;
+      }
+      
+      // Validate terms
+      if (!terms) {
+        document.getElementById('terms-error').textContent = 'You must agree to the terms';
+        isValid = false;
+      }
+      
+      if (!isValid) return;
+      
+      // Register user (default to student role)
+      const result = Auth.register({
+        firstName,
+        lastName,
+        username,
+        email,
+        password,
+        role: 'student'
+      });
+      
+      if (result.success) {
+        // Redirect after registration
+        Router.redirectAfterLogin();
+      } else {
+        // Show error
+        if (result.error.includes('email') || result.error.includes('username')) {
+          document.getElementById('email-error').textContent = result.error;
+        } else {
+          alert(result.error || 'Registration failed');
+        }
+      }
+    });
+  </script>
+</body>
+</html>
+

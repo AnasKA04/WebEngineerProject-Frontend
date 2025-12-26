@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Listings - BookSwap</title>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="nav" role="navigation" aria-label="Main navigation">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">BookSwap</a>
+      <ul class="nav-links">
+        <li><a href="index.html" class="nav-link">Browse Listings</a></li>
+        <li data-protected-link style="display: none;"><a href="../student/create-listing.html" class="nav-link">Create Listing</a></li>
+        <li data-protected-link style="display: none;">
+          <a href="../student/messages.html" class="nav-link">
+            Messages
+            <span class="badge" data-message-badge style="display: none;">0</span>
+          </a>
+        </li>
+        <li data-protected-link style="display: none;">
+          <a href="../student/proposals.html" class="nav-link">
+            Proposals
+            <span class="badge" data-proposal-badge style="display: none;">0</span>
+          </a>
+        </li>
+        <li data-admin-link style="display: none;">
+          <a href="../admin/admin-dashboard.html" class="nav-link">Admin</a>
+        </li>
+        <li class="profile-dropdown" data-protected-link style="display: none;">
+          <button class="dropdown-toggle" aria-expanded="false" aria-haspopup="true">
+            <span data-profile-name>User</span>
+            <span>▼</span>
+          </button>
+          <ul class="dropdown-menu" role="menu">
+            <li><a href="../student/dashboard.html" class="dropdown-item" role="menuitem">My Dashboard</a></li>
+            <li><a href="#" class="dropdown-item" role="menuitem">Settings</a></li>
+            <li><a href="#" class="dropdown-item" data-logout role="menuitem">Logout</a></li>
+          </ul>
+        </li>
+        <li data-auth-link><a href="../auth/login.html" class="nav-link">Login</a></li>
+        <li data-auth-link><a href="../auth/register.html" class="nav-link">Register</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+    <div class="container">
+      <div class="page-header">
+        <h1 class="page-title">Browse Listings</h1>
+        <p class="page-subtitle">Find textbooks to buy or exchange with other students</p>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="search-bar">
+        <input 
+          type="search" 
+          id="search-input" 
+          class="form-input search-input" 
+          placeholder="Search by title, author, course code..."
+          aria-label="Search listings"
+        >
+        <button class="btn btn-primary" id="search-btn">Search</button>
+      </div>
+
+      <!-- Filter Panel -->
+      <div class="filter-panel">
+        <div class="filter-row">
+          <div class="form-group">
+            <label for="filter-type" class="form-label">Listing Type</label>
+            <select id="filter-type" class="form-select">
+              <option value="all">All Types</option>
+              <option value="sell">Sell</option>
+              <option value="exchange">Exchange</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="filter-category" class="form-label">Category</label>
+            <select id="filter-category" class="form-select">
+              <option value="all">All Categories</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="filter-course" class="form-label">Course Code</label>
+            <select id="filter-course" class="form-select">
+              <option value="all">All Courses</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="filter-condition" class="form-label">Condition</label>
+            <select id="filter-condition" class="form-select">
+              <option value="all">All Conditions</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-row">
+          <div class="form-group">
+            <label for="sort-by" class="form-label">Sort By</label>
+            <select id="sort-by" class="form-select">
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="price-low">Price: Low to High</option>
+              <option value="price-high">Price: High to Low</option>
+              <option value="title">Title A-Z</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="filter-status" class="form-label">Status</label>
+            <select id="filter-status" class="form-select">
+              <option value="available">Available Only</option>
+              <option value="all">All Statuses</option>
+              <option value="reserved">Reserved</option>
+            </select>
+          </div>
+          <div class="form-group" style="display: flex; align-items: flex-end;">
+            <button class="btn btn-secondary" id="clear-filters">Clear Filters</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Listings Grid -->
+      <div id="listings-container">
+        <div class="listings-grid" id="listings-grid" role="list">
+          <!-- Listings will be rendered here by JavaScript -->
+        </div>
+        
+        <!-- Empty State -->
+        <div id="empty-state" class="empty-state" style="display: none;">
+          <div class="empty-state-icon">📚</div>
+          <h2 class="empty-state-title">No listings found</h2>
+          <p class="empty-state-text">Try adjusting your filters or search terms.</p>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" id="pagination" style="display: none;"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/router.js"></script>
+  <script src="../assets/js/nav.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    // Initialize navigation and route protection
+    if (typeof Router !== 'undefined') {
+      // Route protection (only for protected pages, index is public)
+      // Router.protectRoute(); // Not needed for public pages
+    }
+    if (typeof Nav !== 'undefined') {
+      Nav.init();
+    }
+  </script>
+  <script>
+    // Page-specific JavaScript
+    let currentPage = 1;
+    const perPage = 12;
+    let filteredListings = [];
+
+    // Initialize filters
+    function initFilters() {
+      const categorySelect = document.getElementById('filter-category');
+      const courseSelect = document.getElementById('filter-course');
+      const conditionSelect = document.getElementById('filter-condition');
+
+      // Populate categories
+      categories.forEach(cat => {
+        const option = document.createElement('option');
+        option.value = cat;
+        option.textContent = cat;
+        categorySelect.appendChild(option);
+      });
+
+      // Populate conditions
+      conditions.forEach(cond => {
+        const option = document.createElement('option');
+        option.value = cond;
+        option.textContent = cond;
+        conditionSelect.appendChild(option);
+      });
+
+      // Update course codes when category changes
+      categorySelect.addEventListener('change', function() {
+        const selectedCategory = this.value;
+        courseSelect.innerHTML = '<option value="all">All Courses</option>';
+        
+        if (selectedCategory !== 'all' && courseCodes[selectedCategory]) {
+          courseCodes[selectedCategory].forEach(code => {
+            const option = document.createElement('option');
+            option.value = code;
+            option.textContent = code;
+            courseSelect.appendChild(option);
+          });
+        } else {
+          // Show all course codes
+          Object.values(courseCodes).flat().forEach(code => {
+            const option = document.createElement('option');
+            option.value = code;
+            option.textContent = code;
+            courseSelect.appendChild(option);
+          });
+        }
+      });
+
+      // Trigger initial course code load
+      categorySelect.dispatchEvent(new Event('change'));
+    }
+
+    // Render listings
+    function renderListings(listingsToRender) {
+      const grid = document.getElementById('listings-grid');
+      const emptyState = document.getElementById('empty-state');
+      
+      if (listingsToRender.length === 0) {
+        grid.style.display = 'none';
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      grid.style.display = 'grid';
+      emptyState.style.display = 'none';
+      grid.innerHTML = '';
+
+      listingsToRender.forEach(listing => {
+        const card = document.createElement('div');
+        card.className = `listing-card card ${listing.status === 'expired' ? 'expired' : ''}`;
+        card.setAttribute('role', 'listitem');
+        
+        const isExpired = listing.status === 'expired';
+        const isReserved = listing.status === 'reserved';
+        const isSold = listing.status === 'sold';
+        const isUnavailable = isExpired || isSold;
+        const canView = !isUnavailable;
+
+        card.innerHTML = `
+          <div class="listing-card-header">
+            <div>
+              <h3 class="listing-card-title">${listing.title}</h3>
+              <div class="listing-card-meta">
+                <span>${listing.author}</span> • <span>${listing.edition} Edition</span>
+              </div>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <span class="status-badge ${listing.status}">${listing.status}</span>
+              <span class="type-badge ${listing.type}">${listing.type}</span>
+            </div>
+          </div>
+          <div class="listing-card-body">
+            <p style="margin-bottom: 0.5rem;"><strong>Course:</strong> ${listing.courseCode}</p>
+            <p style="margin-bottom: 0.5rem;"><strong>Category:</strong> ${listing.category}</p>
+            <p style="margin-bottom: 0.5rem;"><strong>Condition:</strong> <span class="condition-badge">${listing.condition}</span></p>
+            ${listing.type === 'sell' ? `<p style="margin-bottom: 0.5rem;"><strong>Price:</strong> ${formatCurrency(listing.price)}</p>` : ''}
+            <p style="font-size: 0.875rem; color: var(--color-text-light); margin-top: 0.5rem;">${listing.description || ''}</p>
+          </div>
+          <div class="listing-card-footer">
+            <small style="color: var(--color-text-light);">Listed ${formatDate(listing.createdAt)}</small>
+            ${canView 
+              ? `<a href="student/listing-detail.html?id=${listing.id}" class="btn btn-primary btn-sm">View</a>`
+              : `<button class="btn btn-secondary btn-sm" disabled>${isReserved ? 'Reserved' : 'Unavailable'}</button>`
+            }
+          </div>
+        `;
+        
+        grid.appendChild(card);
+      });
+    }
+
+    // Apply filters and render
+    function applyFilters() {
+      const filters = {
+        search: document.getElementById('search-input').value.trim(),
+        type: document.getElementById('filter-type').value,
+        category: document.getElementById('filter-category').value,
+        courseCode: document.getElementById('filter-course').value,
+        condition: document.getElementById('filter-condition').value,
+        status: document.getElementById('filter-status').value
+      };
+
+      const sortBy = document.getElementById('sort-by').value;
+      
+      // Filter listings
+      filteredListings = filterListings(getListings(), filters);
+      
+      // Sort listings
+      filteredListings = sortListings(filteredListings, sortBy);
+      
+      // Paginate
+      const paginated = paginateItems(filteredListings, currentPage, perPage);
+      
+      // Render
+      renderListings(paginated.items);
+      
+      // Render pagination
+      renderPagination(paginated);
+    }
+
+    // Render pagination
+    function renderPagination(paginated) {
+      const paginationEl = document.getElementById('pagination');
+      
+      if (paginated.totalPages <= 1) {
+        paginationEl.style.display = 'none';
+        return;
+      }
+
+      paginationEl.style.display = 'flex';
+      paginationEl.innerHTML = '';
+
+      // Previous button
+      const prevBtn = document.createElement('button');
+      prevBtn.className = 'pagination-btn';
+      prevBtn.textContent = 'Previous';
+      prevBtn.disabled = currentPage === 1;
+      prevBtn.addEventListener('click', () => {
+        if (currentPage > 1) {
+          currentPage--;
+          applyFilters();
+        }
+      });
+      paginationEl.appendChild(prevBtn);
+
+      // Page numbers
+      for (let i = 1; i <= paginated.totalPages; i++) {
+        const pageBtn = document.createElement('button');
+        pageBtn.className = `pagination-btn ${i === currentPage ? 'active' : ''}`;
+        pageBtn.textContent = i;
+        pageBtn.addEventListener('click', () => {
+          currentPage = i;
+          applyFilters();
+        });
+        paginationEl.appendChild(pageBtn);
+      }
+
+      // Next button
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'pagination-btn';
+      nextBtn.textContent = 'Next';
+      nextBtn.disabled = currentPage === paginated.totalPages;
+      nextBtn.addEventListener('click', () => {
+        if (currentPage < paginated.totalPages) {
+          currentPage++;
+          applyFilters();
+        }
+      });
+      paginationEl.appendChild(nextBtn);
+    }
+
+    // Clear filters
+    function clearFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('filter-type').value = 'all';
+      document.getElementById('filter-category').value = 'all';
+      document.getElementById('filter-course').value = 'all';
+      document.getElementById('filter-condition').value = 'all';
+      document.getElementById('filter-status').value = 'available';
+      document.getElementById('sort-by').value = 'newest';
+      currentPage = 1;
+      applyFilters();
+    }
+
+    // Event listeners
+    document.getElementById('search-input').addEventListener('input', debounce(applyFilters, 300));
+    document.getElementById('search-btn').addEventListener('click', applyFilters);
+    document.getElementById('filter-type').addEventListener('change', applyFilters);
+    document.getElementById('filter-category').addEventListener('change', applyFilters);
+    document.getElementById('filter-course').addEventListener('change', applyFilters);
+    document.getElementById('filter-condition').addEventListener('change', applyFilters);
+    document.getElementById('filter-status').addEventListener('change', applyFilters);
+    document.getElementById('sort-by').addEventListener('change', applyFilters);
+    document.getElementById('clear-filters').addEventListener('click', clearFilters);
+
+    // Initialize
+    initFilters();
+    applyFilters();
+  </script>
+</body>
+</html>
+

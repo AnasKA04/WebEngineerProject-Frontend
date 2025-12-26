@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Listing - BookSwap</title>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="nav" role="navigation" aria-label="Main navigation">
+    <div class="nav-container">
+      <a href="../frontend/index.html" class="nav-logo">BookSwap</a>
+      <ul class="nav-links">
+        <li><a href="../frontend/index.html" class="nav-link">Browse Listings</a></li>
+        <li><a href="create-listing.html" class="nav-link active">Create Listing</a></li>
+        <li>
+          <a href="messages.html" class="nav-link">
+            Messages
+            <span class="badge" data-message-badge style="display: none;">0</span>
+          </a>
+        </li>
+        <li>
+          <a href="proposals.html" class="nav-link">
+            Proposals
+            <span class="badge" data-proposal-badge style="display: none;">0</span>
+          </a>
+        </li>
+        <li data-admin-link style="display: none;">
+          <a href="../admin/admin-dashboard.html" class="nav-link">Admin</a>
+        </li>
+        <li class="profile-dropdown">
+          <button class="dropdown-toggle" aria-expanded="false" aria-haspopup="true">
+            <span data-profile-name>User</span>
+            <span>▼</span>
+          </button>
+          <ul class="dropdown-menu" role="menu">
+            <li><a href="dashboard.html" class="dropdown-item" role="menuitem">My Dashboard</a></li>
+            <li><a href="#" class="dropdown-item" role="menuitem">Settings</a></li>
+            <li><a href="#" class="dropdown-item" data-logout role="menuitem">Logout</a></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+    <div class="container" style="max-width: 900px;">
+      <div class="page-header">
+        <h1 class="page-title">Create New Listing</h1>
+        <p class="page-subtitle">List a textbook for sale or exchange</p>
+      </div>
+
+      <style>
+        @media (min-width: 1024px) {
+          #create-listing-container {
+            grid-template-columns: 1fr 400px !important;
+          }
+        }
+      </style>
+      <div id="create-listing-container" style="display: grid; grid-template-columns: 1fr; gap: 2rem;">
+        <!-- Form -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Listing Details</h2>
+          </div>
+          <div class="card-body">
+            <form id="create-listing-form" novalidate>
+              <!-- Step 1: Listing Type -->
+              <div id="step-1" class="form-step">
+                <h3 style="margin-bottom: 1rem;">Choose Listing Type</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                  <label style="cursor: pointer;">
+                    <input type="radio" name="listing-type" value="sell" checked style="margin-right: 0.5rem;">
+                    <div class="card" style="padding: 1.5rem; text-align: center; border: 2px solid var(--color-border); transition: all 0.2s;">
+                      <strong>Sell</strong>
+                      <p style="font-size: 0.875rem; color: var(--color-text-light); margin-top: 0.5rem;">Set a price and sell your textbook</p>
+                    </div>
+                  </label>
+                  <label style="cursor: pointer;">
+                    <input type="radio" name="listing-type" value="exchange" style="margin-right: 0.5rem;">
+                    <div class="card" style="padding: 1.5rem; text-align: center; border: 2px solid var(--color-border); transition: all 0.2s;">
+                      <strong>Exchange</strong>
+                      <p style="font-size: 0.875rem; color: var(--color-text-light); margin-top: 0.5rem;">Trade with another student</p>
+                    </div>
+                  </label>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="showStep2()">Continue</button>
+              </div>
+
+              <!-- Step 2: Form Fields -->
+              <div id="step-2" class="form-step" style="display: none;">
+                <h3 style="margin-bottom: 1rem;">Book Information</h3>
+
+                <div class="form-group">
+                  <label for="title" class="form-label required">Book Title</label>
+                  <input 
+                    type="text" 
+                    id="title" 
+                    name="title" 
+                    class="form-input" 
+                    required
+                    placeholder="e.g., Introduction to Algorithms"
+                    aria-describedby="title-error"
+                  >
+                  <span id="title-error" class="form-error" role="alert"></span>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="author" class="form-label required">Author</label>
+                    <input 
+                      type="text" 
+                      id="author" 
+                      name="author" 
+                      class="form-input" 
+                      required
+                      placeholder="e.g., Cormen, Leiserson"
+                      aria-describedby="author-error"
+                    >
+                    <span id="author-error" class="form-error" role="alert"></span>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="edition" class="form-label required">Edition</label>
+                    <input 
+                      type="text" 
+                      id="edition" 
+                      name="edition" 
+                      class="form-input" 
+                      required
+                      placeholder="e.g., 3rd"
+                      aria-describedby="edition-error"
+                    >
+                    <span id="edition-error" class="form-error" role="alert"></span>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="category" class="form-label required">Category</label>
+                    <select id="category" name="category" class="form-select" required aria-describedby="category-error">
+                      <option value="">Select category</option>
+                    </select>
+                    <span id="category-error" class="form-error" role="alert"></span>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="course-code" class="form-label required">Course Code</label>
+                    <select id="course-code" name="course-code" class="form-select" required aria-describedby="course-code-error">
+                      <option value="">Select course</option>
+                    </select>
+                    <span id="course-code-error" class="form-error" role="alert"></span>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="condition" class="form-label required">Condition</label>
+                    <select id="condition" name="condition" class="form-select" required aria-describedby="condition-error">
+                      <option value="">Select condition</option>
+                    </select>
+                    <span id="condition-error" class="form-error" role="alert"></span>
+                  </div>
+
+                  <div class="form-group" id="price-group">
+                    <label for="price" class="form-label required">Price (USD)</label>
+                    <input 
+                      type="number" 
+                      id="price" 
+                      name="price" 
+                      class="form-input" 
+                      step="0.01"
+                      min="0.01"
+                      placeholder="0.00"
+                      aria-describedby="price-error"
+                    >
+                    <span id="price-error" class="form-error" role="alert"></span>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="description" class="form-label">Description</label>
+                  <textarea 
+                    id="description" 
+                    name="description" 
+                    class="form-textarea" 
+                    rows="4"
+                    placeholder="Add any additional details about the book's condition, usage, etc."
+                  ></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label for="image" class="form-label">Book Image</label>
+                  <input 
+                    type="file" 
+                    id="image" 
+                    name="image" 
+                    class="form-input" 
+                    accept="image/*"
+                  >
+                  <span class="form-help">Upload a photo of your book (optional)</span>
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                  <button type="button" class="btn btn-secondary" onclick="showStep1()">Back</button>
+                  <button type="submit" class="btn btn-primary">Create Listing</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Preview -->
+        <div>
+          <div class="card" style="position: sticky; top: 80px;">
+            <div class="card-header">
+              <h3 class="card-title">Preview</h3>
+            </div>
+            <div class="card-body">
+              <div id="listing-preview" class="listing-card">
+                <p style="color: var(--color-text-light); text-align: center; padding: 2rem;">
+                  Fill out the form to see a preview
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/router.js"></script>
+  <script src="../assets/js/nav.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    // Initialize route protection and navigation
+    if (typeof Router !== 'undefined') {
+      Router.init();
+    }
+    if (typeof Nav !== 'undefined') {
+      Nav.init();
+    }
+
+    let listingType = 'sell';
+
+    // Initialize form
+    function initForm() {
+      // Populate categories
+      const categorySelect = document.getElementById('category');
+      categories.forEach(cat => {
+        const option = document.createElement('option');
+        option.value = cat;
+        option.textContent = cat;
+        categorySelect.appendChild(option);
+      });
+
+      // Populate conditions
+      const conditionSelect = document.getElementById('condition');
+      conditions.forEach(cond => {
+        const option = document.createElement('option');
+        option.value = cond;
+        option.textContent = cond;
+        conditionSelect.appendChild(option);
+      });
+
+      // Update course codes when category changes
+      categorySelect.addEventListener('change', function() {
+        updateCourseCodes(this.value);
+      });
+
+      // Listing type change
+      document.querySelectorAll('input[name="listing-type"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+          listingType = this.value;
+          updatePriceField();
+          updatePreview();
+        });
+      });
+
+      // Real-time preview updates
+      const formInputs = document.querySelectorAll('#step-2 input, #step-2 select, #step-2 textarea');
+      formInputs.forEach(input => {
+        input.addEventListener('input', updatePreview);
+        input.addEventListener('change', updatePreview);
+      });
+    }
+
+    function updateCourseCodes(category) {
+      const courseSelect = document.getElementById('course-code');
+      courseSelect.innerHTML = '<option value="">Select course</option>';
+      
+      if (category && courseCodes[category]) {
+        courseCodes[category].forEach(code => {
+          const option = document.createElement('option');
+          option.value = code;
+          option.textContent = code;
+          courseSelect.appendChild(option);
+        });
+      }
+    }
+
+    function updatePriceField() {
+      const priceGroup = document.getElementById('price-group');
+      const priceInput = document.getElementById('price');
+      
+      if (listingType === 'sell') {
+        priceGroup.style.display = 'block';
+        priceInput.required = true;
+      } else {
+        priceGroup.style.display = 'none';
+        priceInput.required = false;
+        priceInput.value = '';
+      }
+    }
+
+    function showStep1() {
+      document.getElementById('step-1').style.display = 'block';
+      document.getElementById('step-2').style.display = 'none';
+    }
+
+    function showStep2() {
+      listingType = document.querySelector('input[name="listing-type"]:checked').value;
+      updatePriceField();
+      document.getElementById('step-1').style.display = 'none';
+      document.getElementById('step-2').style.display = 'block';
+      updatePreview();
+    }
+
+    function updatePreview() {
+      const preview = document.getElementById('listing-preview');
+      const formData = new FormData(document.getElementById('create-listing-form'));
+      
+      const title = formData.get('title') || 'Book Title';
+      const author = formData.get('author') || 'Author Name';
+      const edition = formData.get('edition') || 'Edition';
+      const courseCode = formData.get('course-code') || 'COURSE';
+      const category = formData.get('category') || 'Category';
+      const condition = formData.get('condition') || 'Condition';
+      const price = formData.get('price');
+      const description = formData.get('description') || '';
+
+      preview.innerHTML = `
+        <div class="listing-card-header">
+          <div>
+            <h3 class="listing-card-title">${title}</h3>
+            <div class="listing-card-meta">
+              <span>${author}</span> • <span>${edition} Edition</span>
+            </div>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <span class="status-badge available">available</span>
+            <span class="type-badge ${listingType}">${listingType}</span>
+          </div>
+        </div>
+        <div class="listing-card-body">
+          <p style="margin-bottom: 0.5rem;"><strong>Course:</strong> ${courseCode}</p>
+          <p style="margin-bottom: 0.5rem;"><strong>Category:</strong> ${category}</p>
+          <p style="margin-bottom: 0.5rem;"><strong>Condition:</strong> <span class="condition-badge">${condition}</span></p>
+          ${listingType === 'sell' && price ? `<p style="margin-bottom: 0.5rem;"><strong>Price:</strong> ${formatCurrency(parseFloat(price) || 0)}</p>` : ''}
+          ${description ? `<p style="font-size: 0.875rem; color: var(--color-text-light); margin-top: 0.5rem;">${description}</p>` : ''}
+        </div>
+        <div class="listing-card-footer">
+          <small style="color: var(--color-text-light);">Preview</small>
+          <button class="btn btn-primary btn-sm" disabled>View</button>
+        </div>
+      `;
+    }
+
+    // Form submission
+    document.getElementById('create-listing-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const { isValid } = validateForm(this);
+      
+      if (!isValid) return;
+
+      const formData = new FormData(this);
+      const listingData = {
+        title: formData.get('title'),
+        author: formData.get('author'),
+        edition: formData.get('edition'),
+        courseCode: formData.get('course-code'),
+        category: formData.get('category'),
+        condition: formData.get('condition'),
+        type: listingType,
+        price: listingType === 'sell' ? parseFloat(formData.get('price')) : null,
+        description: formData.get('description') || ''
+      };
+
+      const currentUser = Auth.getCurrentUser();
+      if (!currentUser) {
+        alert('You must be logged in to create a listing');
+        return;
+      }
+
+      // Add listing
+      const result = addListing(listingData);
+      
+      if (result) {
+        alert('Listing created successfully!');
+        window.location.href = 'dashboard.html';
+      } else {
+        alert('Failed to create listing. Please try again.');
+      }
+    });
+
+    // Initialize
+    initForm();
+    updatePriceField();
+  </script>
+</body>
+</html>
+

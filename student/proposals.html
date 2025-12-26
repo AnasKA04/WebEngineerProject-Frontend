@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proposals - BookSwap</title>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="nav" role="navigation" aria-label="Main navigation">
+    <div class="nav-container">
+      <a href="../frontend/index.html" class="nav-logo">BookSwap</a>
+      <ul class="nav-links">
+        <li><a href="../frontend/index.html" class="nav-link">Browse Listings</a></li>
+        <li><a href="create-listing.html" class="nav-link">Create Listing</a></li>
+        <li>
+          <a href="messages.html" class="nav-link">
+            Messages
+            <span class="badge" data-message-badge style="display: none;">0</span>
+          </a>
+        </li>
+        <li>
+          <a href="proposals.html" class="nav-link active">
+            Proposals
+            <span class="badge" data-proposal-badge style="display: none;">0</span>
+          </a>
+        </li>
+        <li data-admin-link style="display: none;">
+          <a href="../admin/admin-dashboard.html" class="nav-link">Admin</a>
+        </li>
+        <li class="profile-dropdown">
+          <button class="dropdown-toggle" aria-expanded="false" aria-haspopup="true">
+            <span data-profile-name>User</span>
+            <span>▼</span>
+          </button>
+          <ul class="dropdown-menu" role="menu">
+            <li><a href="dashboard.html" class="dropdown-item" role="menuitem">My Dashboard</a></li>
+            <li><a href="#" class="dropdown-item" role="menuitem">Settings</a></li>
+            <li><a href="#" class="dropdown-item" data-logout role="menuitem">Logout</a></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+    <div class="container" style="max-width: 1000px;">
+      <div class="page-header">
+        <h1 class="page-title">Exchange Proposals</h1>
+        <p class="page-subtitle">Manage your exchange proposals and track their status</p>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab active" data-tab="received-content">Received</button>
+        <button class="tab" data-tab="sent-content">Sent</button>
+      </div>
+
+      <!-- Received Proposals -->
+      <div id="received-content" class="tab-content active">
+        <div id="received-proposals">
+          <!-- Populated by JavaScript -->
+        </div>
+        <div id="received-empty" class="empty-state" style="display: none;">
+          <div class="empty-state-icon">📬</div>
+          <h2 class="empty-state-title">No received proposals</h2>
+          <p class="empty-state-text">You haven't received any exchange proposals yet.</p>
+        </div>
+      </div>
+
+      <!-- Sent Proposals -->
+      <div id="sent-content" class="tab-content">
+        <div id="sent-proposals">
+          <!-- Populated by JavaScript -->
+        </div>
+        <div id="sent-empty" class="empty-state" style="display: none;">
+          <div class="empty-state-icon">📤</div>
+          <h2 class="empty-state-title">No sent proposals</h2>
+          <p class="empty-state-text">You haven't sent any exchange proposals yet.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Accept/Reject Confirmation Modal -->
+  <div class="modal-overlay" data-modal="proposal-action-modal">
+    <div class="modal" id="proposal-action-modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-action-title">Confirm Action</h2>
+        <button class="modal-close" data-modal-close="proposal-action-modal" aria-label="Close modal">×</button>
+      </div>
+      <div class="modal-body" id="modal-action-body">
+        <!-- Populated by JavaScript -->
+      </div>
+      <div class="modal-footer" id="modal-action-footer">
+        <!-- Populated by JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/router.js"></script>
+  <script src="../assets/js/nav.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    // Initialize route protection and navigation
+    if (typeof Router !== 'undefined') {
+      Router.init();
+    }
+    if (typeof Nav !== 'undefined') {
+      Nav.init();
+    }
+
+    let currentAction = null;
+    let currentProposalId = null;
+
+    function loadProposals() {
+      const currentUser = Auth.getCurrentUser();
+      if (!currentUser) return;
+      
+      const allProposals = getProposalsForUser(currentUser.id);
+      const received = allProposals.filter(p => p.toId === currentUser.id);
+      const sent = allProposals.filter(p => p.fromId === currentUser.id);
+
+      renderProposals(received, 'received-proposals', 'received-empty');
+      renderProposals(sent, 'sent-proposals', 'sent-empty');
+    }
+
+    function renderProposals(proposals, containerId, emptyId) {
+      const container = document.getElementById(containerId);
+      const empty = document.getElementById(emptyId);
+
+      if (proposals.length === 0) {
+        container.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+
+      empty.style.display = 'none';
+      container.innerHTML = '';
+
+      proposals.forEach(proposal => {
+        const card = document.createElement('div');
+        card.className = 'proposal-card';
+
+        const currentUser = Auth.getCurrentUser();
+        if (!currentUser) return;
+        
+        const isReceived = proposal.toId === currentUser.id;
+        const otherUser = isReceived ? proposal.fromName : proposal.toName;
+        const canAccept = isReceived && proposal.status === 'pending';
+        const canReject = isReceived && proposal.status === 'pending';
+        const canCancel = !isReceived && proposal.status === 'pending';
+        const canConfirm = proposal.status === 'accepted';
+        const isCompleted = proposal.status === 'completed';
+
+        card.innerHTML = `
+          <div class="proposal-header">
+            <div>
+              <h3 style="margin-bottom: 0.5rem;">Exchange Proposal</h3>
+              <p style="color: var(--color-text-light); margin: 0;">
+                ${isReceived ? `From: ${otherUser}` : `To: ${otherUser}`}
+              </p>
+            </div>
+            <span class="proposal-status ${proposal.status}">${proposal.status}</span>
+          </div>
+
+          <div class="proposal-details">
+            <div class="proposal-listing">
+              <strong>Your Listing:</strong> ${isReceived ? proposal.listingTitle : proposal.proposedListingTitle}
+            </div>
+            <div class="proposal-listing">
+              <strong>Their Listing:</strong> ${isReceived ? proposal.proposedListingTitle : proposal.listingTitle}
+            </div>
+            ${proposal.message ? `
+              <p style="margin-top: 1rem; padding: 1rem; background: var(--color-bg-secondary); border-radius: var(--radius-md);">
+                <strong>Message:</strong> ${proposal.message}
+              </p>
+            ` : ''}
+            <p style="margin-top: 1rem; font-size: 0.875rem; color: var(--color-text-light);">
+              ${isReceived ? 'Received' : 'Sent'} on ${formatDate(proposal.createdAt)}
+              ${proposal.respondedAt ? ` • Responded on ${formatDate(proposal.respondedAt)}` : ''}
+            </p>
+          </div>
+
+          <div class="proposal-actions">
+            ${canAccept ? `<button class="btn btn-success" onclick="handleAccept(${proposal.id})">Accept</button>` : ''}
+            ${canReject ? `<button class="btn btn-danger" onclick="handleReject(${proposal.id})">Reject</button>` : ''}
+            ${canCancel ? `<button class="btn btn-secondary" onclick="handleCancel(${proposal.id})">Cancel</button>` : ''}
+            ${canConfirm ? `<button class="btn btn-success" onclick="handleConfirm(${proposal.id})">Confirm Completion</button>` : ''}
+            ${!isCompleted ? `<a href="messages.html?to=${isReceived ? proposal.fromId : proposal.toId}" class="btn btn-outline">Message</a>` : ''}
+            <a href="listing-detail.html?id=${proposal.listingId}" class="btn btn-outline btn-sm">View Listing</a>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function handleAccept(proposalId) {
+      currentProposalId = proposalId;
+      currentAction = 'accept';
+      
+      const currentUser = Auth.getCurrentUser();
+      if (!currentUser) return;
+      
+      const allProposals = getProposalsForUser(currentUser.id);
+      const proposal = allProposals.find(p => p.id === proposalId);
+      document.getElementById('modal-action-title').textContent = 'Accept Exchange Proposal';
+      document.getElementById('modal-action-body').innerHTML = `
+        <p>Are you sure you want to accept this exchange proposal?</p>
+        <p><strong>You will exchange:</strong> ${proposal.listingTitle}</p>
+        <p><strong>For:</strong> ${proposal.proposedListingTitle}</p>
+        <p style="margin-top: 1rem;">Once accepted, both parties need to confirm completion after the exchange.</p>
+      `;
+      document.getElementById('modal-action-footer').innerHTML = `
+        <button class="btn btn-secondary" data-modal-close="proposal-action-modal">Cancel</button>
+        <button class="btn btn-success" onclick="confirmAction()">Accept Proposal</button>
+      `;
+      openModal('proposal-action-modal');
+    }
+
+    function handleReject(proposalId) {
+      currentProposalId = proposalId;
+      currentAction = 'reject';
+      
+      const currentUser = Auth.getCurrentUser();
+      if (!currentUser) return;
+      
+      const allProposals = getProposalsForUser(currentUser.id);
+      const proposal = allProposals.find(p => p.id === proposalId);
+      document.getElementById('modal-action-title').textContent = 'Reject Exchange Proposal';
+      document.getElementById('modal-action-body').innerHTML = `
+        <p>Are you sure you want to reject this exchange proposal?</p>
+        <p><strong>Proposed exchange:</strong> ${proposal.proposedListingTitle} for ${proposal.listingTitle}</p>
+      `;
+      document.getElementById('modal-action-footer').innerHTML = `
+        <button class="btn btn-secondary" data-modal-close="proposal-action-modal">Cancel</button>
+        <button class="btn btn-danger" onclick="confirmAction()">Reject Proposal</button>
+      `;
+      openModal('proposal-action-modal');
+    }
+
+    function handleCancel(proposalId) {
+      currentProposalId = proposalId;
+      currentAction = 'cancel';
+      
+      document.getElementById('modal-action-title').textContent = 'Cancel Exchange Proposal';
+      document.getElementById('modal-action-body').innerHTML = `
+        <p>Are you sure you want to cancel this exchange proposal?</p>
+      `;
+      document.getElementById('modal-action-footer').innerHTML = `
+        <button class="btn btn-secondary" data-modal-close="proposal-action-modal">Keep Proposal</button>
+        <button class="btn btn-danger" onclick="confirmAction()">Cancel Proposal</button>
+      `;
+      openModal('proposal-action-modal');
+    }
+
+    function handleConfirm(proposalId) {
+      currentProposalId = proposalId;
+      currentAction = 'confirm';
+      
+      document.getElementById('modal-action-title').textContent = 'Confirm Exchange Completion';
+      document.getElementById('modal-action-body').innerHTML = `
+        <p>Confirm that you have completed the exchange?</p>
+        <p style="margin-top: 1rem;"><strong>Note:</strong> Both parties must confirm for the exchange to be marked as completed.</p>
+      `;
+      document.getElementById('modal-action-footer').innerHTML = `
+        <button class="btn btn-secondary" data-modal-close="proposal-action-modal">Not Yet</button>
+        <button class="btn btn-success" onclick="confirmAction()">Confirm Completion</button>
+      `;
+      openModal('proposal-action-modal');
+    }
+
+    function confirmAction() {
+      if (!currentProposalId || !currentAction) return;
+
+      let newStatus;
+      switch (currentAction) {
+        case 'accept':
+          newStatus = 'accepted';
+          break;
+        case 'reject':
+          newStatus = 'rejected';
+          break;
+        case 'cancel':
+          newStatus = 'cancelled';
+          break;
+        case 'confirm':
+          newStatus = 'completed';
+          break;
+      }
+
+      updateProposalStatus(currentProposalId, newStatus);
+      closeModal('proposal-action-modal');
+      
+      // Show success message
+      const messages = {
+        accept: 'Proposal accepted! Both parties can now confirm completion.',
+        reject: 'Proposal rejected.',
+        cancel: 'Proposal cancelled.',
+        confirm: 'Completion confirmed!'
+      };
+      alert(messages[currentAction]);
+
+      loadProposals();
+      updateBadges();
+      
+      currentProposalId = null;
+      currentAction = null;
+    }
+
+    // Initialize
+    loadProposals();
+  </script>
+</body>
+</html>
+

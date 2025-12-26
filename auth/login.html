@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - BookSwap</title>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="nav" role="navigation" aria-label="Main navigation">
+    <div class="nav-container">
+      <a href="../frontend/index.html" class="nav-logo">BookSwap</a>
+      <ul class="nav-links">
+        <li><a href="../frontend/index.html" class="nav-link">Browse Listings</a></li>
+        <li><a href="register.html" class="nav-link">Register</a></li>
+        <li data-auth-link><a href="login.html" class="nav-link">Login</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+    <div class="container" style="max-width: 500px; margin-top: 3rem;">
+      <div class="card">
+        <div class="card-header">
+          <h1 class="card-title">Login to BookSwap</h1>
+          <p style="color: var(--color-text-light); margin: 0;">Sign in to access your account</p>
+        </div>
+        <div class="card-body">
+          <form id="login-form" novalidate>
+            <div class="form-group">
+              <label for="email" class="form-label required">Email Address</label>
+              <input 
+                type="email" 
+                id="email" 
+                name="email" 
+                class="form-input" 
+                required
+                autocomplete="email"
+                aria-describedby="email-error"
+              >
+              <span id="email-error" class="form-error" role="alert"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="password" class="form-label required">Password</label>
+              <input 
+                type="password" 
+                id="password" 
+                name="password" 
+                class="form-input" 
+                required
+                autocomplete="current-password"
+                aria-describedby="password-error"
+              >
+              <span id="password-error" class="form-error" role="alert"></span>
+            </div>
+
+            <div class="form-group" style="display: flex; justify-content: space-between; align-items: center;">
+              <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                <input type="checkbox" name="remember">
+                <span>Remember me</span>
+              </label>
+              <a href="#" style="font-size: 0.875rem;">Forgot password?</a>
+            </div>
+
+            <div class="form-group">
+              <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+            </div>
+          </form>
+        </div>
+        <div class="card-footer" style="text-align: center; border-top: 1px solid var(--color-border); padding-top: 1rem;">
+          <p style="margin: 0; color: var(--color-text-light);">
+            Don't have an account? 
+            <a href="register.html">Register here</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/router.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    document.getElementById('login-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const emailError = document.getElementById('email-error');
+      const passwordError = document.getElementById('password-error');
+      
+      // Clear previous errors
+      emailError.textContent = '';
+      passwordError.textContent = '';
+      
+      // Basic validation
+      if (!email) {
+        emailError.textContent = 'Email is required';
+        return;
+      }
+      
+      if (!password) {
+        passwordError.textContent = 'Password is required';
+        return;
+      }
+      
+      // Attempt login
+      const result = Auth.login(email, password);
+      
+      if (result.success) {
+        // Redirect after login
+        Router.redirectAfterLogin();
+      } else {
+        // Show error
+        passwordError.textContent = result.error || 'Invalid credentials';
+      }
+    });
+  </script>
+</body>
+</html>
+

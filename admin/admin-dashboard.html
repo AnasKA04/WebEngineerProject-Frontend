@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - BookSwap</title>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="nav" role="navigation" aria-label="Main navigation">
+    <div class="nav-container">
+      <a href="../frontend/index.html" class="nav-logo">BookSwap</a>
+      <ul class="nav-links">
+        <li><a href="../frontend/index.html" class="nav-link">Browse Listings</a></li>
+        <li><a href="../student/create-listing.html" class="nav-link">Create Listing</a></li>
+        <li>
+          <a href="../student/messages.html" class="nav-link">
+            Messages
+            <span class="badge" data-message-badge style="display: none;">0</span>
+          </a>
+        </li>
+        <li>
+          <a href="../student/proposals.html" class="nav-link">
+            Proposals
+            <span class="badge" data-proposal-badge style="display: none;">0</span>
+          </a>
+        </li>
+        <li>
+          <a href="admin-dashboard.html" class="nav-link active">Admin</a>
+        </li>
+        <li class="profile-dropdown">
+          <button class="dropdown-toggle" aria-expanded="false" aria-haspopup="true">
+            <span data-profile-name>Admin User</span>
+            <span>▼</span>
+          </button>
+          <ul class="dropdown-menu" role="menu">
+            <li><a href="../student/dashboard.html" class="dropdown-item" role="menuitem">My Dashboard</a></li>
+            <li><a href="#" class="dropdown-item" role="menuitem">Settings</a></li>
+            <li><a href="#" class="dropdown-item" data-logout role="menuitem">Logout</a></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Admin Layout -->
+  <div class="admin-layout">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar" role="complementary" aria-label="Admin navigation">
+      <h2 style="margin-bottom: 1.5rem; font-size: 1.25rem;">Admin Panel</h2>
+      <ul class="sidebar-nav" role="menu">
+        <li class="sidebar-nav-item">
+          <a href="#users" class="sidebar-nav-link active" data-section="users" role="menuitem">Users</a>
+        </li>
+        <li class="sidebar-nav-item">
+          <a href="#listings" class="sidebar-nav-link" data-section="listings" role="menuitem">Listings</a>
+        </li>
+        <li class="sidebar-nav-item">
+          <a href="#categories" class="sidebar-nav-link" data-section="categories" role="menuitem">Categories</a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="admin-content">
+      <!-- Users Section -->
+      <section id="users-section" class="admin-section">
+        <div class="page-header" style="margin-bottom: 2rem;">
+          <h1 class="page-title">User Management</h1>
+          <p class="page-subtitle">Manage user accounts and permissions</p>
+        </div>
+
+        <!-- Search and Filter -->
+        <div class="filter-panel" style="margin-bottom: 2rem;">
+          <div class="filter-row">
+            <div class="form-group">
+              <label for="user-search" class="form-label">Search Users</label>
+              <input 
+                type="search" 
+                id="user-search" 
+                class="form-input" 
+                placeholder="Search by name, email, or username..."
+              >
+            </div>
+            <div class="form-group">
+              <label for="user-filter-role" class="form-label">Filter by Role</label>
+              <select id="user-filter-role" class="form-select">
+                <option value="all">All Roles</option>
+                <option value="student">Student</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="user-filter-status" class="form-label">Filter by Status</label>
+              <select id="user-filter-status" class="form-select">
+                <option value="all">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="blocked">Blocked</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Users Table -->
+        <div class="table-container">
+          <table class="table" role="table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody">
+              <!-- Populated by JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Listings Section -->
+      <section id="listings-section" class="admin-section" style="display: none;">
+        <div class="page-header" style="margin-bottom: 2rem;">
+          <h1 class="page-title">Listings Moderation</h1>
+          <p class="page-subtitle">Review and manage all listings</p>
+        </div>
+
+        <!-- Search and Filter -->
+        <div class="filter-panel" style="margin-bottom: 2rem;">
+          <div class="filter-row">
+            <div class="form-group">
+              <label for="listing-search" class="form-label">Search Listings</label>
+              <input 
+                type="search" 
+                id="listing-search" 
+                class="form-input" 
+                placeholder="Search by title, author, or course code..."
+              >
+            </div>
+            <div class="form-group">
+              <label for="listing-filter-status" class="form-label">Filter by Status</label>
+              <select id="listing-filter-status" class="form-select">
+                <option value="all">All Statuses</option>
+                <option value="available">Available</option>
+                <option value="reserved">Reserved</option>
+                <option value="sold">Sold</option>
+                <option value="expired">Expired</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="listing-filter-type" class="form-label">Filter by Type</label>
+              <select id="listing-filter-type" class="form-select">
+                <option value="all">All Types</option>
+                <option value="sell">Sell</option>
+                <option value="exchange">Exchange</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Listings Table -->
+        <div class="table-container">
+          <table class="table" role="table">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Owner</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="listings-tbody">
+              <!-- Populated by JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Categories Section -->
+      <section id="categories-section" class="admin-section" style="display: none;">
+        <div class="page-header" style="margin-bottom: 2rem;">
+          <h1 class="page-title">Categories & Course Codes</h1>
+          <p class="page-subtitle">Manage categories and course codes</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+          <!-- Categories -->
+          <div class="card">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+              <h2 class="card-title" style="margin: 0;">Categories</h2>
+              <button class="btn btn-primary btn-sm" onclick="openAddCategoryModal()">Add Category</button>
+            </div>
+            <div class="card-body">
+              <ul id="categories-list" style="list-style: none; padding: 0;">
+                <!-- Populated by JavaScript -->
+              </ul>
+            </div>
+          </div>
+
+          <!-- Course Codes -->
+          <div class="card">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+              <h2 class="card-title" style="margin: 0;">Course Codes</h2>
+              <button class="btn btn-primary btn-sm" onclick="openAddCourseModal()">Add Course Code</button>
+            </div>
+            <div class="card-body">
+              <div class="form-group">
+                <label for="course-category-select" class="form-label">Select Category</label>
+                <select id="course-category-select" class="form-select">
+                  <option value="">All Categories</option>
+                </select>
+              </div>
+              <ul id="course-codes-list" style="list-style: none; padding: 0; margin-top: 1rem;">
+                <!-- Populated by JavaScript -->
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Add Category Modal -->
+  <div class="modal-overlay" data-modal="add-category-modal">
+    <div class="modal" id="add-category-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Add Category</h2>
+        <button class="modal-close" data-modal-close="add-category-modal" aria-label="Close modal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="new-category-name" class="form-label required">Category Name</label>
+          <input type="text" id="new-category-name" class="form-input" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-modal-close="add-category-modal">Cancel</button>
+        <button class="btn btn-primary" onclick="addCategory()">Add Category</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Course Code Modal -->
+  <div class="modal-overlay" data-modal="add-course-modal">
+    <div class="modal" id="add-course-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Add Course Code</h2>
+        <button class="modal-close" data-modal-close="add-course-modal" aria-label="Close modal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="course-category" class="form-label required">Category</label>
+          <select id="course-category" class="form-select" required>
+            <option value="">Select category</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="new-course-code" class="form-label required">Course Code</label>
+          <input type="text" id="new-course-code" class="form-input" required placeholder="e.g., CS101">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-modal-close="add-course-modal">Cancel</button>
+        <button class="btn btn-primary" onclick="addCourseCode()">Add Course Code</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/js/auth.js"></script>
+  <script src="../../assets/js/router.js"></script>
+  <script src="../../assets/js/nav.js"></script>
+  <script src="../../assets/js/data.js"></script>
+  <script src="../../assets/js/app.js"></script>
+  <script>
+    let filteredUsers = users;
+    let filteredListings = getListings();
+
+    // Sidebar navigation
+    document.querySelectorAll('.sidebar-nav-link').forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        const section = this.getAttribute('data-section');
+        
+        // Update active state
+        document.querySelectorAll('.sidebar-nav-link').forEach(l => l.classList.remove('active'));
+        this.classList.add('active');
+        
+        // Show/hide sections
+        document.querySelectorAll('.admin-section').forEach(s => s.style.display = 'none');
+        document.getElementById(`${section}-section`).style.display = 'block';
+        
+        // Load section data
+        if (section === 'users') {
+          renderUsers();
+        } else if (section === 'listings') {
+          renderListings();
+        } else if (section === 'categories') {
+          renderCategories();
+        }
+      });
+    });
+
+    // Users Management
+    function renderUsers() {
+      const tbody = document.getElementById('users-tbody');
+      tbody.innerHTML = '';
+
+      filteredUsers.forEach(user => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${user.name}</td>
+          <td>${user.email}</td>
+          <td>${user.username}</td>
+          <td>
+            <span class="type-badge ${user.role}">${user.role}</span>
+          </td>
+          <td>
+            ${user.blocked 
+              ? '<span class="status-badge sold">Blocked</span>'
+              : '<span class="status-badge available">Active</span>'
+            }
+          </td>
+          <td>
+            <div style="display: flex; gap: 0.5rem;">
+              ${user.blocked
+                ? `<button class="btn btn-sm btn-success" onclick="toggleUserBlock(${user.id})">Unblock</button>`
+                : `<button class="btn btn-sm btn-danger" onclick="toggleUserBlock(${user.id})">Block</button>`
+              }
+            </div>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function toggleUserBlock(userId) {
+      const user = users.find(u => u.id === userId);
+      if (!user) return;
+
+      const action = user.blocked ? 'unblock' : 'block';
+      if (confirm(`Are you sure you want to ${action} this user?`)) {
+        updateUserBlockStatus(userId, !user.blocked);
+        filterUsers();
+        renderUsers();
+        alert(`User ${action}ed successfully.`);
+      }
+    }
+
+    function filterUsers() {
+      const search = document.getElementById('user-search').value.toLowerCase();
+      const roleFilter = document.getElementById('user-filter-role').value;
+      const statusFilter = document.getElementById('user-filter-status').value;
+
+      filteredUsers = users.filter(user => {
+        const matchesSearch = !search || 
+          user.name.toLowerCase().includes(search) ||
+          user.email.toLowerCase().includes(search) ||
+          user.username.toLowerCase().includes(search);
+        
+        const matchesRole = roleFilter === 'all' || user.role === roleFilter;
+        const matchesStatus = statusFilter === 'all' || 
+          (statusFilter === 'active' && !user.blocked) ||
+          (statusFilter === 'blocked' && user.blocked);
+
+        return matchesSearch && matchesRole && matchesStatus;
+      });
+    }
+
+    // Listings Management
+    function renderListings() {
+      const tbody = document.getElementById('listings-tbody');
+      tbody.innerHTML = '';
+
+      filteredListings.forEach(listing => {
+        const owner = users.find(u => u.id === listing.ownerId);
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>
+            <strong>${listing.title}</strong><br>
+            <small style="color: var(--color-text-light);">${listing.author}</small>
+          </td>
+          <td>${owner ? owner.name : 'Unknown'}</td>
+          <td><span class="type-badge ${listing.type}">${listing.type}</span></td>
+          <td><span class="status-badge ${listing.status}">${listing.status}</span></td>
+          <td>${formatDate(listing.createdAt)}</td>
+          <td>
+            <div style="display: flex; gap: 0.5rem;">
+              <button class="btn btn-sm btn-secondary" onclick="deactivateListing(${listing.id})">Deactivate</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteListingAdmin(${listing.id})">Delete</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function filterListingsAdmin() {
+      const search = document.getElementById('listing-search').value.toLowerCase();
+      const statusFilter = document.getElementById('listing-filter-status').value;
+      const typeFilter = document.getElementById('listing-filter-type').value;
+
+      filteredListings = getListings().filter(listing => {
+        const matchesSearch = !search ||
+          listing.title.toLowerCase().includes(search) ||
+          listing.author.toLowerCase().includes(search) ||
+          listing.courseCode.toLowerCase().includes(search);
+        
+        const matchesStatus = statusFilter === 'all' || listing.status === statusFilter;
+        const matchesType = typeFilter === 'all' || listing.type === typeFilter;
+
+        return matchesSearch && matchesStatus && matchesType;
+      });
+    }
+
+    function deactivateListing(listingId) {
+      if (confirm('Deactivate this listing? It will no longer be visible to users.')) {
+        const listing = getListingById(listingId);
+        if (listing) {
+          updateListingStatus(listingId, 'expired');
+          filterListingsAdmin();
+          renderListings();
+          alert('Listing deactivated.');
+        }
+      }
+    }
+
+    function deleteListingAdmin(listingId) {
+      if (confirm('Permanently delete this listing? This action cannot be undone.')) {
+        deleteListing(listingId);
+        filterListingsAdmin();
+        renderListings();
+        alert('Listing deleted.');
+      }
+    }
+
+    // Categories Management
+    function renderCategories() {
+      const categoriesList = document.getElementById('categories-list');
+      categoriesList.innerHTML = '';
+
+      categories.forEach(category => {
+        const li = document.createElement('li');
+        li.style.cssText = 'padding: 0.75rem; border-bottom: 1px solid var(--color-border-light); display: flex; justify-content: space-between; align-items: center;';
+        li.innerHTML = `
+          <span>${category}</span>
+          <button class="btn btn-sm btn-danger" onclick="removeCategory('${category}')">Remove</button>
+        `;
+        categoriesList.appendChild(li);
+      });
+
+      // Render course codes
+      const categorySelect = document.getElementById('course-category-select');
+      categorySelect.innerHTML = '<option value="">All Categories</option>';
+      categories.forEach(cat => {
+        const option = document.createElement('option');
+        option.value = cat;
+        option.textContent = cat;
+        categorySelect.appendChild(option);
+      });
+
+      // Populate course codes modal
+      const courseCategorySelect = document.getElementById('course-category');
+      courseCategorySelect.innerHTML = '<option value="">Select category</option>';
+      categories.forEach(cat => {
+        const option = document.createElement('option');
+        option.value = cat;
+        option.textContent = cat;
+        courseCategorySelect.appendChild(option);
+      });
+
+      renderCourseCodes();
+    }
+
+    function renderCourseCodes() {
+      const selectedCategory = document.getElementById('course-category-select').value;
+      const codesList = document.getElementById('course-codes-list');
+      codesList.innerHTML = '';
+
+      let codesToShow = [];
+      if (selectedCategory && courseCodes[selectedCategory]) {
+        codesToShow = courseCodes[selectedCategory].map(code => ({ code, category: selectedCategory }));
+      } else {
+        Object.entries(courseCodes).forEach(([cat, codes]) => {
+          codes.forEach(code => codesToShow.push({ code, category: cat }));
+        });
+      }
+
+      codesToShow.forEach(({ code, category }) => {
+        const li = document.createElement('li');
+        li.style.cssText = 'padding: 0.75rem; border-bottom: 1px solid var(--color-border-light); display: flex; justify-content: space-between; align-items: center;';
+        li.innerHTML = `
+          <div>
+            <strong>${code}</strong>
+            <small style="color: var(--color-text-light); margin-left: 0.5rem;">${category}</small>
+          </div>
+          <button class="btn btn-sm btn-danger" onclick="removeCourseCode('${code}', '${category}')">Remove</button>
+        `;
+        codesList.appendChild(li);
+      });
+    }
+
+    function openAddCategoryModal() {
+      document.getElementById('new-category-name').value = '';
+      openModal('add-category-modal');
+    }
+
+    function addCategory() {
+      const name = document.getElementById('new-category-name').value.trim();
+      if (!name) {
+        alert('Please enter a category name');
+        return;
+      }
+
+      if (categories.includes(name)) {
+        alert('Category already exists');
+        return;
+      }
+
+      categories.push(name);
+      courseCodes[name] = [];
+      closeModal('add-category-modal');
+      renderCategories();
+      alert('Category added successfully');
+    }
+
+    function removeCategory(category) {
+      if (confirm(`Remove category "${category}"? This will also remove all associated course codes.`)) {
+        const index = categories.indexOf(category);
+        if (index > -1) {
+          categories.splice(index, 1);
+          delete courseCodes[category];
+          renderCategories();
+          alert('Category removed');
+        }
+      }
+    }
+
+    function openAddCourseModal() {
+      document.getElementById('new-course-code').value = '';
+      openModal('add-course-modal');
+    }
+
+    function addCourseCode() {
+      const category = document.getElementById('course-category').value;
+      const code = document.getElementById('new-course-code').value.trim().toUpperCase();
+
+      if (!category || !code) {
+        alert('Please fill in all fields');
+        return;
+      }
+
+      if (!courseCodes[category]) {
+        courseCodes[category] = [];
+      }
+
+      if (courseCodes[category].includes(code)) {
+        alert('Course code already exists in this category');
+        return;
+      }
+
+      courseCodes[category].push(code);
+      closeModal('add-course-modal');
+      renderCourseCodes();
+      alert('Course code added successfully');
+    }
+
+    function removeCourseCode(code, category) {
+      if (confirm(`Remove course code "${code}"?`)) {
+        const index = courseCodes[category].indexOf(code);
+        if (index > -1) {
+          courseCodes[category].splice(index, 1);
+          renderCourseCodes();
+          alert('Course code removed');
+        }
+      }
+    }
+
+    // Event listeners
+    document.getElementById('user-search').addEventListener('input', debounce(() => {
+      filterUsers();
+      renderUsers();
+    }, 300));
+
+    document.getElementById('user-filter-role').addEventListener('change', () => {
+      filterUsers();
+      renderUsers();
+    });
+
+    document.getElementById('user-filter-status').addEventListener('change', () => {
+      filterUsers();
+      renderUsers();
+    });
+
+    document.getElementById('listing-search').addEventListener('input', debounce(() => {
+      filterListingsAdmin();
+      renderListings();
+    }, 300));
+
+    document.getElementById('listing-filter-status').addEventListener('change', () => {
+      filterListingsAdmin();
+      renderListings();
+    });
+
+    document.getElementById('listing-filter-type').addEventListener('change', () => {
+      filterListingsAdmin();
+      renderListings();
+    });
+
+    document.getElementById('course-category-select').addEventListener('change', renderCourseCodes);
+
+    // Initialize
+    renderUsers();
+  </script>
+</body>
+</html>
+
